@@ -269,7 +269,7 @@ $("#lgo").onclick = async () => {
 };
 $("#tlogin").onclick = async () => {
   try { await signInWithPopup(auth, new GoogleAuthProvider()); }
-  catch (e) { $("#lmsg").textContent = "교사 로그인에 실패했어요."; }
+  catch (e) { $("#lmsg").textContent = "교사 로그인에 실패했어요. (원인: " + (e.code || e.message) + ")"; }
 };
 $("#logout").onclick = () => signOut(auth);
 
