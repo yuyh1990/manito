@@ -1,0 +1,88 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function teacher() {
+      return signedIn()
+        && request.auth.token.email == 'yuyh1990@g.jbedu.kr'
+        && request.auth.token.email_verified == true;
+    }
+    // 로그인한 학생의 번호 (users 문서는 교사만 만들 수 있어요)
+    function me() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.num;
+    }
+    function within1min() {
+      return request.time < resource.data.createdAt + duration.value(1, 'm');
+    }
+
+    match /users/{uid} {
+      allow read: if teacher() || (signedIn() && request.auth.uid == uid);
+      allow write: if teacher();
+    }
+    // 번호별 로그인 이메일(비밀 정보 없음). 로그인 전에 읽어야 해서 공개예요.
+    match /loginMap/{n} {
+      allow read: if true;
+      allow write: if teacher();
+    }
+    match /students/{n}  { allow read: if signedIn(); allow write: if teacher(); }
+    match /settings/{d}  { allow read: if signedIn(); allow write: if teacher(); }
+    match /missions/{id} { allow read: if signedIn(); allow write: if teacher(); }
+
+    // 내 마니또(대상) — 본인 것만 읽을 수 있어요
+    match /matches/{n} {
+      allow read: if teacher() || (signedIn() && string(me()) == n);
+      allow write: if teacher();
+    }
+    // 마무리 후 열리는 "내 마니또가 누구였는지"
+    match /reveals/{n} {
+      allow read: if teacher() || (signedIn() && string(me()) == n);
+      allow write: if teacher();
+    }
+
+    // 한 일 기록 (본인 것만)
+    match /logs/{id} {
+      allow read: if teacher() || (signedIn() && resource.data.num == me());
+      allow create: if signedIn() && request.resource.data.num == me();
+      allow update, delete: if teacher() || (signedIn() && resource.data.num == me());
+    }
+
+    // 보낸 편지: 보낸 사람 정보가 있어서 보낸 학생과 교사만 읽어요
+    match /outbox/{id} {
+      allow read: if teacher() || (signedIn() && resource.data.from == me());
+      allow create: if signedIn()
+        && request.resource.data.from == me()
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 200;
+      // 보낸 학생은 1분 안에만 취소할 수 있어요
+      allow update: if teacher() || (signedIn()
+        && resource.data.from == me()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cancelled'])
+        && within1min());
+      allow delete: if teacher();
+    }
+
+    // 받은 편지함: 보낸 사람 번호가 들어 있지 않아요
+    match /inbox/{id} {
+      allow read: if teacher() || (signedIn() && resource.data.to == me());
+      allow create: if signedIn()
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 200
+        && getAfter(/databases/$(database)/documents/outbox/$(id)).data.from == me()
+        && getAfter(/databases/$(database)/documents/outbox/$(id)).data.to == request.resource.data.to
+        && request.resource.data.fromManito ==
+           (get(/databases/$(database)/documents/matches/$(string(me()))).data.target == request.resource.data.to);
+      // 받은 학생은 "불편해요"로 가리기만 할 수 있어요
+      allow update: if teacher()
+        || (signedIn() && resource.data.to == me()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hidden']));
+      // 보낸 학생은 1분 안에 취소(삭제)할 수 있어요
+      allow delete: if teacher()
+        || (signedIn()
+            && get(/databases/$(database)/documents/outbox/$(id)).data.from == me()
+            && within1min());
+    }
+  }
+}

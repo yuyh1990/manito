@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>우리 반 마니또</title>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbefdc;--card:#fffaf1;--ink:#4a2c2a;--sub:#8a6a5c;--line:#ecd5b8;--acc:#c4503f;--acc-ink:#fff;--honey:#f2b04b;--honey-ink:#3d2600;--ok:#4f7a3a;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:14px}
+h1,h2,h3,.big{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400}
+h1{font-size:28px;margin:6px 0}
+h2{font-size:21px;margin:0 0 8px}
+h3{font-size:18px;margin:14px 0 6px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+nav{display:flex;gap:6px;margin:10px 0;overflow-x:auto}
+nav button{flex:1;min-width:84px;padding:10px 6px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;font:inherit;font-family:Jua,sans-serif;font-size:17px;cursor:pointer;white-space:nowrap}
+nav button[aria-selected="true"]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.panel{display:none;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.panel.on{display:block}
+label{display:block;font-weight:700;margin:12px 0 4px}
+input,textarea,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit}
+textarea{min-height:90px;resize:vertical}
+.hint{color:var(--sub);font-size:14px;margin:4px 0}
+.btn{display:inline-block;margin:10px 6px 0 0;padding:11px 16px;border:0;border-radius:12px;background:var(--acc);color:var(--acc-ink);font-family:Jua,sans-serif;font-size:17px;cursor:pointer}
+.btn.alt{background:var(--honey);color:var(--honey-ink)}
+.btn.ghost{background:transparent;color:var(--sub);border:1px solid var(--line)}
+.btn.sm{padding:5px 10px;font-size:14px;margin:0}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--honey);outline-offset:2px}
+.msg{margin:8px 0;font-weight:700;color:var(--ok)}
+.msg.err{color:var(--acc)}
+.box{border:2px solid var(--honey);border-radius:14px;padding:16px;text-align:center;margin:10px 0}
+.target{font-size:44px;line-height:1.2;color:var(--acc);min-height:56px}
+.item{padding:10px 0;border-bottom:1px solid var(--line)}
+.item small{color:var(--sub)}
+.tag{display:inline-block;padding:0 9px;border-radius:99px;background:var(--honey);color:var(--honey-ink);font-size:13px;font-weight:700;margin-right:6px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+td input{padding:5px}
+.codes{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-top:10px}
+.codecard{border:2px dashed var(--sub);border-radius:10px;padding:8px;text-align:center;break-inside:avoid;background:#fff}
+.codecard .big{font-size:24px;letter-spacing:2px;color:var(--acc)}
+.tv{background:#2b1a18;color:#fff3dc;border-radius:16px;padding:24px 14px;min-height:300px;text-align:center}
+.tv .big{font-size:38px;line-height:1.3}
+.tv ul{list-style:none;padding:0;margin:14px auto;max-width:520px;text-align:left}
+.tv li{padding:5px 0;border-bottom:1px solid #5a3a35;font-size:18px}
+.tv .name{color:var(--honey);font-size:52px}
+dialog{border:0;border-radius:16px;padding:18px;max-width:92vw;width:420px;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(40,20,10,.5)}
+#login{max-width:420px;margin:30px auto}
+.hide{display:none!important}
+@media(prefers-reduced-motion:no-preference){.tv .name{animation:pop .4s ease-out}}
+@keyframes pop{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
+@media print{.noprint,nav,h1,.top,.panel:not(.printme){display:none!important}.panel.printme{display:block!important;border:0}body{background:#fff}.codecard{border-color:#000}}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><h1>우리 반 마니또</h1><button class="btn ghost sm hide" id="logout">로그아웃</button></div>
+
+<!-- 로그인 -->
+<section id="login" class="panel on">
+  <h2>로그인</h2>
+  <label for="ln">내 번호</label>
+  <input id="ln" type="number" inputmode="numeric" min="1" max="60" placeholder="예: 7">
+  <label for="lc">인증번호 6자리</label>
+  <input id="lc" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="선생님이 나눠 준 번호">
+  <button class="btn" id="lgo">들어가기</button>
+  <p class="msg err" id="lmsg" role="status"></p>
+  <hr style="border:0;border-top:1px dashed var(--line);margin:18px 0">
+  <button class="btn alt sm" id="tlogin">교사 로그인 (Google)</button>
+</section>
+
+<!-- 학생 -->
+<div id="student" class="hide">
+  <p class="hint" id="whoami"></p>
+  <nav role="tablist" id="snav">
+    <button data-p="s-man" aria-selected="true">내 마니또</button>
+    <button data-p="s-mis" aria-selected="false">미션</button>
+    <button data-p="s-wr" aria-selected="false">편지 쓰기</button>
+    <button data-p="s-in" aria-selected="false">내 편지함</button>
+    <button data-p="s-log" aria-selected="false">내 기록</button>
+  </nav>
+
+  <section class="panel on" id="s-man">
+    <h2>내 마니또</h2>
+    <p class="hint">내가 몰래 챙겨 줄 친구예요. 주변에 보는 사람이 없는지 먼저 확인해 주세요.</p>
+    <div class="box"><div class="target big" id="mt">?</div></div>
+    <button class="btn" id="mshow">주변에 아무도 없어요. 확인할게요</button>
+    <p class="hint" id="mnote"></p>
+  </section>
+
+  <section class="panel" id="s-mis">
+    <h2>미션</h2>
+    <button class="btn alt" id="mdraw">미션 뽑기</button>
+    <div class="box" id="mpick">버튼을 눌러 오늘의 미션을 뽑아요.</div>
+    <h3>내가 한 일 직접 적기</h3>
+    <input id="cust" maxlength="60" placeholder="예: 쉬는 시간에 같이 그림을 그렸어요">
+    <button class="btn" id="custgo">기록하기</button>
+    <h3>전체 미션</h3>
+    <div id="mlist"></div>
+  </section>
+
+  <section class="panel" id="s-wr">
+    <h2>편지 쓰기</h2>
+    <label for="wto">받는 사람</label>
+    <select id="wto"></select>
+    <label for="wtext">내용 (200자까지)</label>
+    <textarea id="wtext" maxlength="200" placeholder="이름 없이 전달돼요. 따뜻한 말을 써 주세요."></textarea>
+    <p class="hint" id="wcount"></p>
+    <button class="btn" id="wsend">보내기</button>
+    <p class="msg" id="wmsg" role="status"></p>
+    <h3>오늘 보낸 편지</h3>
+    <div id="wout"></div>
+  </section>
+
+  <section class="panel" id="s-in">
+    <h2>내 편지함</h2>
+    <div id="inlist"></div>
+  </section>
+
+  <section class="panel" id="s-log">
+    <h2>내가 한 일</h2>
+    <div id="loglist"></div>
+  </section>
+</div>
+
+<!-- 교사 -->
+<div id="teacher" class="hide">
+  <nav role="tablist" id="tnav">
+    <button data-p="t-stu" aria-selected="true">학생·인증번호</button>
+    <button data-p="t-mat" aria-selected="false">매칭</button>
+    <button data-p="t-mis" aria-selected="false">미션</button>
+    <button data-p="t-let" aria-selected="false">편지 확인</button>
+    <button data-p="t-rev" aria-selected="false">공개 이벤트</button>
+  </nav>
+
+  <section class="panel on" id="t-stu">
+    <h2>학생과 인증번호</h2>
+    <label for="tcount">학생 수</label>
+    <input id="tcount" type="number" min="3" max="60" value="25">
+    <button class="btn" id="tmake">학생 만들고 인증번호 발급</button>
+    <p class="hint">아직 계정이 없는 번호에만 새로 만들어요. 이미 있는 번호는 그대로예요.</p>
+    <p class="msg" id="tmsg" role="status"></p>
+    <h3>별명 (선택)</h3>
+    <p class="hint">실명 대신 번호나 별명을 쓰세요. 서버에 실명을 올리지 않는 게 좋아요.</p>
+    <div id="nicks"></div>
+    <button class="btn alt" id="nicksave">별명 저장</button>
+    <button class="btn ghost" id="codeprint">인증번호 카드 인쇄</button>
+  </section>
+  <section class="panel printme" id="t-codes">
+    <div id="codes" class="codes"></div>
+  </section>
+
+  <section class="panel" id="t-mat">
+    <h2>매칭</h2>
+    <label for="ex">같이 두면 안 되는 짝 (선택)</label>
+    <textarea id="ex" placeholder="3-7&#10;12-15"></textarea>
+    <p class="hint">한 줄에 한 쌍씩 번호로 적어요. 이 둘은 서로 마니또가 되지 않아요.</p>
+    <button class="btn" id="mgo">매칭하기</button>
+    <p class="msg" id="mmsg" role="status"></p>
+    <details><summary>오늘 다른 도구로 이미 뽑았다면</summary>
+      <p class="hint">“마니또번호 챙길친구번호”를 한 줄에 한 쌍씩 적어요. 예: 1 5</p>
+      <textarea id="imp" placeholder="1 5&#10;5 2&#10;2 1"></textarea>
+      <button class="btn alt" id="impgo">가져오기</button>
+    </details>
+    <details open><summary>확인표</summary><table id="mtbl"></table></details>
+  </section>
+
+  <section class="panel" id="t-mis">
+    <h2>미션 관리</h2>
+    <button class="btn alt" id="seed">기본 미션 30개 불러오기</button>
+    <label for="mtext">우리 반 미션 추가</label>
+    <input id="mtext" maxlength="80">
+    <select id="mlevel"><option>쉬움</option><option>보통</option><option>도전</option></select>
+    <button class="btn" id="madd">추가하기</button>
+    <div id="tmlist"></div>
+  </section>
+
+  <section class="panel" id="t-let">
+    <h2>편지 확인</h2>
+    <button class="btn" id="lrefresh">새로고침</button>
+    <select id="lfilter" style="width:auto;display:inline-block"><option value="all">전체</option><option value="flag">불편해요</option><option value="cancel">취소</option></select>
+    <div id="llist"></div>
+  </section>
+
+  <section class="panel" id="t-rev">
+    <h2>공개 이벤트</h2>
+    <label for="showsec">내 마니또 확인 화면이 보이는 시간(초)</label>
+    <input id="showsec" type="number" min="1" max="10" value="1">
+    <button class="btn ghost" id="showsave">저장</button>
+    <label for="rmode">공개 방식</label>
+    <select id="rmode"><option value="lot">제비뽑기 (무작위로 한 명씩)</option><option value="tbl">표에서 눌러서 한 명씩</option></select>
+    <button class="btn" id="rstart">공개 시작</button>
+    <button class="btn alt" id="rfinal">이벤트 마무리 (편지함 열기)</button>
+    <p class="msg" id="rmsg" role="status"></p>
+    <div id="rtv" class="tv hide"></div>
+    <div id="rtbl"></div>
+  </section>
+</div>
+</main>
+
+<dialog id="dlg"><form method="dialog" id="dform"><h3 id="dt"></h3><div id="db"></div>
+<button class="btn" value="ok" id="dok">확인</button><button class="btn ghost" value="no">취소</button></form></dialog>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, GoogleAuthProvider, signInWithPopup, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, where, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import cfg, { TEACHER_EMAIL } from "./firebase-config.js";
+import { makeMatch, parsePairs, code6 } from "./logic.js";
+import { SEED } from "./missions.js";
+
+const $ = s => document.querySelector(s);
+const esc = t => { const d = document.createElement("div"); d.textContent = t ?? ""; return d.innerHTML; };
+const app = initializeApp(cfg), auth = getAuth(app), db = getFirestore(app);
+const today = () => new Date().toLocaleDateString("sv-SE");
+const NICK = {};
+const label = n => `${n}번${NICK[n] ? " " + NICK[n] : ""}`;
+let ME = null, MISSIONS = [], FAILS = 0, LOCKED = 0;
+
+/* ---------- 공통 ---------- */
+function tabs(navSel) {
+  document.querySelectorAll(navSel + " button").forEach(b => b.onclick = () => {
+    document.querySelectorAll(navSel + " button").forEach(x => x.setAttribute("aria-selected", x === b));
+    const wrap = $(navSel).parentElement;
+    wrap.querySelectorAll(":scope > .panel").forEach(p => { if (!p.classList.contains("printme")) p.classList.toggle("on", p.id === b.dataset.p); });
+    if (b.dataset.p === "s-wr") loadOut();
+    if (b.dataset.p === "s-in") loadIn();
+    if (b.dataset.p === "s-log") loadLogs();
+    if (b.dataset.p === "t-let") loadLetters();
+  });
+}
+function ask(title, html, okText = "확인") {
+  return new Promise(res => {
+    $("#dt").textContent = title; $("#db").innerHTML = html; $("#dok").textContent = okText;
+    const d = $("#dlg"); d.onclose = () => res(d.returnValue === "ok" ? ($("#dnote") ? $("#dnote").value : true) : null);
+    d.showModal();
+  });
+}
+async function loadNicks() {
+  const s = await getDocs(collection(db, "students"));
+  s.forEach(d => { NICK[d.id] = d.data().nick || ""; });
+}
+async function loadMissions() {
+  const s = await getDocs(collection(db, "missions"));
+  MISSIONS = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+}
+function fail(el, e) { el.className = "msg err"; el.textContent = "문제가 생겼어요: " + (e.code || e.message || e); }
+
+/* ---------- 로그인 ---------- */
+$("#lgo").onclick = async () => {
+  const m = $("#lmsg"); m.textContent = "";
+  if (Date.now() < LOCKED) { m.textContent = "잠시 뒤에 다시 해 주세요. (30초 잠김)"; return; }
+  const n = parseInt($("#ln").value), c = $("#lc").value.trim();
+  if (!n || c.length !== 6) { m.textContent = "번호와 인증번호 6자리를 확인해 주세요."; return; }
+  try {
+    const mp = await getDoc(doc(db, "loginMap", String(n)));
+    if (!mp.exists()) { m.textContent = "이 번호는 아직 준비되지 않았어요. 선생님께 말씀드려요."; return; }
+    await signInWithEmailAndPassword(auth, mp.data().email, c);
+    FAILS = 0;
+  } catch (e) {
+    FAILS++; if (FAILS >= 5) { LOCKED = Date.now() + 30000; FAILS = 0; }
+    m.textContent = "번호나 인증번호가 맞지 않아요.";
+  }
+};
+$("#tlogin").onclick = async () => {
+  try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+  catch (e) { $("#lmsg").textContent = "교사 로그인에 실패했어요."; }
+};
+$("#logout").onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, async u => {
+  $("#login").classList.toggle("hide", !!u); $("#logout").classList.toggle("hide", !u);
+  $("#student").classList.add("hide"); $("#teacher").classList.add("hide");
+  if (!u) return;
+  try {
+    if (u.email === TEACHER_EMAIL) { await teacherInit(); }
+    else { await studentInit(u); }
+  } catch (e) { $("#login").classList.remove("hide"); $("#lmsg").textContent = "불러오지 못했어요: " + (e.code || e.message); signOut(auth); }
+});
+
+/* =================== 학생 =================== */
+async function studentInit(u) {
+  const us = await getDoc(doc(db, "users", u.uid));
+  if (!us.exists()) { await signOut(auth); $("#login").classList.remove("hide"); $("#lmsg").textContent = "계정 정보를 찾지 못했어요. 선생님께 말씀드려요."; return; }
+  ME = us.data().num;
+  await Promise.all([loadNicks(), loadMissions()]);
+  $("#student").classList.remove("hide");
+  $("#whoami").textContent = `${label(ME)}으로 들어왔어요.`;
+  tabs("#snav"); renderMissions(); fillTargets(); loadOut();
+  const st = await getDoc(doc(db, "settings", "main")); SET = st.exists() ? st.data() : {};
+}
+let SET = {};
+
+$("#mshow").onclick = async () => {
+  const b = $("#mshow"); b.disabled = true;
+  try {
+    const m = await getDoc(doc(db, "matches", String(ME)));
+    if (!m.exists()) { $("#mnote").textContent = "아직 매칭 전이에요."; b.disabled = false; return; }
+    const sec = (SET.showSec || 1) * 1000;
+    $("#mt").textContent = label(m.data().target);
+    setTimeout(() => { $("#mt").textContent = "?"; b.disabled = false; $("#mnote").textContent = "다시 보려면 확인 버튼을 눌러요."; }, sec);
+  } catch (e) { b.disabled = false; $("#mnote").textContent = "불러오지 못했어요."; }
+};
+
+function renderMissions() {
+  $("#mlist").innerHTML = MISSIONS.map(m => `<div class="item"><span class="tag">${esc(m.level)}</span>${esc(m.text)} <button class="btn sm alt" data-m="${esc(m.id)}">했어요</button></div>`).join("") || '<p class="hint">선생님이 아직 미션을 넣지 않았어요.</p>';
+}
+async function doneMission(m) {
+  const note = await ask("미션 기록", `<p>${esc(m.text)}</p><label for="dnote">한 줄 소감 (선택)</label><input id="dnote" maxlength="80">`, "기록하기");
+  if (note === null) return;
+  await addLog("mission", m.text, typeof note === "string" ? note : "");
+  alert("기록했어요!");
+}
+async function addLog(type, title, note) {
+  await setDoc(doc(collection(db, "logs")), { num: ME, date: today(), type, title, note: note || "", createdAt: serverTimestamp() });
+}
+$("#mlist").onclick = e => { const id = e.target.dataset.m; if (id) doneMission(MISSIONS.find(x => x.id === id)); };
+$("#mdraw").onclick = () => {
+  if (!MISSIONS.length) return;
+  const m = MISSIONS[Math.floor(Math.random() * MISSIONS.length)];
+  $("#mpick").innerHTML = `<span class="tag">${esc(m.level)}</span>${esc(m.text)}<br><button class="btn sm alt" id="pickdone">했어요</button>`;
+  $("#pickdone").onclick = () => doneMission(m);
+};
+$("#custgo").onclick = async () => {
+  const v = $("#cust").value.trim(); if (!v) return;
+  const note = await ask("한 줄 소감", `<p>${esc(v)}</p><label for="dnote">소감 (선택)</label><input id="dnote" maxlength="80">`, "기록하기");
+  if (note === null) return;
+  await addLog("custom", v, typeof note === "string" ? note : ""); $("#cust").value = ""; alert("기록했어요!");
+};
+
+async function fillTargets() {
+  const m = await getDoc(doc(db, "matches", String(ME)));
+  const t = m.exists() ? m.data().target : null;
+  const nums = Object.keys(NICK).map(Number).sort((a, b) => a - b).filter(n => n !== ME);
+  $("#wto").innerHTML = (t ? `<option value="${t}">내 마니또에게</option>` : "") +
+    nums.filter(n => n !== t).map(n => `<option value="${n}">${esc(label(n))}</option>`).join("");
+}
+$("#wtext").oninput = () => { $("#wcount").textContent = `${$("#wtext").value.length} / 200자`; };
+
+async function myOutToday() {
+  const s = await getDocs(query(collection(db, "outbox"), where("from", "==", ME)));
+  return s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+}
+async function loadOut() {
+  try {
+    const all = await myOutToday(), td = all.filter(x => !x.cancelled && x.createdAt && new Date(x.createdAt.seconds * 1000).toLocaleDateString("sv-SE") === today());
+    const mc = td.filter(x => x.toManito).length, oc = td.length - mc;
+    $("#wcount").textContent = `오늘: 내 마니또 ${mc}/3통, 다른 친구 ${oc}/2통`;
+    $("#wout").innerHTML = td.map(x => {
+      const left = 60 - (Date.now() / 1000 - x.createdAt.seconds);
+      return `<div class="item"><small>${esc(x.toManito ? "내 마니또" : label(x.to))}에게</small><br>${esc(x.text)} ${left > 0 ? `<button class="btn sm ghost" data-c="${esc(x.id)}">보내기 취소</button>` : ""}</div>`;
+    }).join("") || '<p class="hint">오늘 보낸 편지가 없어요.</p>';
+  } catch (e) { $("#wout").textContent = "불러오지 못했어요."; }
+}
+$("#wout").onclick = async e => {
+  const id = e.target.dataset.c; if (!id) return;
+  try {
+    const b = writeBatch(db);
+    b.update(doc(db, "outbox", id), { cancelled: true }); b.delete(doc(db, "inbox", id));
+    await b.commit(); loadOut();
+  } catch (er) { alert("1분이 지나서 취소할 수 없어요."); loadOut(); }
+};
+$("#wsend").onclick = async () => {
+  const m = $("#wmsg"); m.className = "msg"; m.textContent = "";
+  const text = $("#wtext").value.trim(), to = parseInt($("#wto").value);
+  if (!text || !to) { m.className = "msg err"; m.textContent = "받는 사람과 내용을 확인해 주세요."; return; }
+  try {
+    const mt = await getDoc(doc(db, "matches", String(ME)));
+    const toManito = mt.exists() && mt.data().target === to;
+    const all = (await myOutToday()).filter(x => !x.cancelled && x.createdAt && new Date(x.createdAt.seconds * 1000).toLocaleDateString("sv-SE") === today());
+    const mc = all.filter(x => x.toManito).length, oc = all.length - mc;
+    if (toManito && mc >= 3) { m.className = "msg err"; m.textContent = "내 마니또에게는 하루 3통까지예요."; return; }
+    if (!toManito && mc < 3) { m.className = "msg err"; m.textContent = "먼저 내 마니또에게 3통을 보내면 다른 친구에게도 보낼 수 있어요."; return; }
+    if (!toManito && oc >= 2) { m.className = "msg err"; m.textContent = "다른 친구에게는 하루 2통까지예요."; return; }
+    const who = toManito ? "내 마니또" : label(to);
+    const ok = await ask("보낼까요?", `<p><b>받는 사람: ${esc(who)}</b></p><p>${esc(text)}</p><p class="hint">보낸 뒤 1분 안에는 취소할 수 있어요.</p>`, "보내기");
+    if (!ok) return;
+    const ref = doc(collection(db, "outbox")), b = writeBatch(db);
+    b.set(ref, { from: ME, to, text, createdAt: serverTimestamp(), cancelled: false, toManito });
+    b.set(doc(db, "inbox", ref.id), { to, text, createdAt: serverTimestamp(), hidden: false, fromManito: toManito });
+    b.set(doc(collection(db, "logs")), { num: ME, date: today(), type: "letter", title: `${who}에게 편지`, note: "", createdAt: serverTimestamp() });
+    await b.commit();
+    $("#wtext").value = ""; m.textContent = "보냈어요!"; loadOut();
+  } catch (e) { fail(m, e); }
+};
+
+async function loadIn() {
+  const box = $("#inlist"); box.textContent = "불러오는 중…";
+  try {
+    const rs = await getDoc(doc(db, "reveals", String(ME)));
+    const manito = rs.exists() ? rs.data().manito : null;
+    const s = await getDocs(query(collection(db, "inbox"), where("to", "==", ME)));
+    const list = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+    box.innerHTML = (manito ? `<p class="hint">공개됐어요! 내 마니또는 <b>${esc(label(manito))}</b>이었어요.</p>` : "") +
+      (list.map(x => x.hidden ? `<div class="item"><small>가려진 편지예요. 선생님께 전달됐어요.</small></div>` :
+        `<div class="item"><span class="tag">${manito && x.fromManito ? esc(label(manito)) : "익명"}</span><small>${x.createdAt ? new Date(x.createdAt.seconds * 1000).toLocaleDateString("ko-KR") : ""}</small><br>${esc(x.text)}<br><button class="btn sm ghost" data-h="${esc(x.id)}">불편해요</button></div>`).join("") || '<p class="hint">아직 받은 편지가 없어요.</p>');
+  } catch (e) { box.textContent = "불러오지 못했어요."; }
+}
+$("#inlist").onclick = async e => {
+  const id = e.target.dataset.h; if (!id) return;
+  if (!(await ask("이 편지를 가릴까요?", "<p>가린 편지는 선생님께 전달돼요.</p>", "가리기"))) return;
+  await updateDoc(doc(db, "inbox", id), { hidden: true }); loadIn();
+};
+async function loadLogs() {
+  const s = await getDocs(query(collection(db, "logs"), where("num", "==", ME)));
+  const list = s.docs.map(d => d.data()).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+  const g = {}; list.forEach(x => (g[x.date] = g[x.date] || []).push(x));
+  $("#loglist").innerHTML = Object.keys(g).map(d => `<h3>${esc(d)}</h3>` + g[d].map(x => `<div class="item"><span class="tag">${x.type === "letter" ? "편지" : x.type === "mission" ? "미션" : "내가 한 일"}</span>${esc(x.title)}${x.note ? `<br><small>소감: ${esc(x.note)}</small>` : ""}</div>`).join("")).join("") || '<p class="hint">아직 기록이 없어요.</p>';
+}
+
+/* =================== 교사 =================== */
+const CODES = JSON.parse(localStorage.getItem("manito-codes") || "{}");
+let STU = {}, MATCH = {};
+async function teacherInit() {
+  $("#teacher").classList.remove("hide");
+  tabs("#tnav");
+  await Promise.all([loadNicks(), loadMissions()]);
+  const st = await getDoc(doc(db, "settings", "main")); SET = st.exists() ? st.data() : {};
+  $("#showsec").value = SET.showSec || 1;
+  await refreshTeacher();
+}
+async function refreshTeacher() {
+  const [ss, ms] = await Promise.all([getDocs(collection(db, "students")), getDocs(collection(db, "matches"))]);
+  STU = {}; ss.forEach(d => { STU[d.id] = d.data().nick || ""; NICK[d.id] = STU[d.id]; });
+  MATCH = {}; ms.forEach(d => { MATCH[d.id] = d.data().target; });
+  const nums = Object.keys(STU).map(Number).sort((a, b) => a - b);
+  $("#nicks").innerHTML = nums.length ? `<table>${nums.map(n => `<tr><td>${n}번</td><td><input data-n="${n}" value="${esc(STU[n])}" placeholder="별명"></td><td>${CODES[n] ? "계정 있음" : "—"}</td><td><button class="btn sm ghost" data-r="${n}">재설정</button></td></tr>`).join("")}</table>` : '<p class="hint">아직 학생이 없어요.</p>';
+  $("#mtbl").innerHTML = Object.keys(MATCH).length ? "<tr><th>마니또</th><th>챙길 친구</th></tr>" + Object.keys(MATCH).map(Number).sort((a, b) => a - b).map(a => `<tr><td>${esc(label(a))}</td><td>${esc(label(MATCH[a]))}</td></tr>`).join("") : "";
+  renderTMissions();
+}
+async function makeAccount(n, code, tag) {
+  const email = `s${n}${tag}@manito.class`;
+  const sec = initializeApp(cfg, "sec" + Math.random());
+  const sa = getAuth(sec);
+  const cred = await createUserWithEmailAndPassword(sa, email, code);
+  const uid = cred.user.uid; await signOut(sa);
+  const b = writeBatch(db);
+  b.set(doc(db, "users", uid), { num: n });
+  b.set(doc(db, "loginMap", String(n)), { email });
+  await b.commit();
+  CODES[n] = code; localStorage.setItem("manito-codes", JSON.stringify(CODES));
+}
+function showCodes(nums) {
+  $("#codes").innerHTML = nums.map(n => `<div class="codecard"><small>${esc(label(n))}</small><div class="big">${CODES[n]}</div><small>인증번호 · 비밀이에요</small></div>`).join("");
+}
+$("#tmake").onclick = async () => {
+  const m = $("#tmsg"); m.className = "msg"; m.textContent = "만드는 중…";
+  const N = parseInt($("#tcount").value), made = [];
+  try {
+    for (let n = 1; n <= N; n++) {
+      if (!(n in STU)) await setDoc(doc(db, "students", String(n)), { nick: "" });
+      const lm = await getDoc(doc(db, "loginMap", String(n)));
+      if (!lm.exists()) { await makeAccount(n, code6(), ""); made.push(n); }
+    }
+    await refreshTeacher(); showCodes(made); m.textContent = `${made.length}명 만들었어요. 아래 카드를 인쇄해 주세요.`;
+  } catch (e) { fail(m, e); }
+};
+$("#nicksave").onclick = async () => {
+  const b = writeBatch(db);
+  document.querySelectorAll("#nicks input").forEach(i => b.set(doc(db, "students", i.dataset.n), { nick: i.value.trim() }));
+  await b.commit(); await refreshTeacher(); $("#tmsg").textContent = "별명을 저장했어요.";
+};
+$("#codeprint").onclick = () => {
+  const nums = Object.keys(CODES).map(Number).sort((a, b) => a - b);
+  showCodes(nums); try { window.print(); } catch (e) {}
+};
+$("#nicks").onclick = async e => {
+  const n = parseInt(e.target.dataset.r); if (!n) return;
+  if (!(await ask("인증번호 재설정", `<p>${n}번의 새 인증번호를 만들어요. 기록과 편지함은 그대로 이어져요.</p>`, "재설정"))) return;
+  const m = $("#tmsg");
+  try {
+    const old = await getDocs(query(collection(db, "users"), where("num", "==", n)));
+    const code = code6();
+    await makeAccount(n, code, "r" + Date.now().toString(36));
+    for (const d of old.docs) await deleteDoc(d.ref);
+    showCodes([n]); m.className = "msg"; m.textContent = `${n}번의 새 인증번호는 ${code} 예요. 아래 카드를 확인해 주세요.`;
+  } catch (er) { fail(m, er); }
+};
+
+$("#mgo").onclick = async () => {
+  const m = $("#mmsg"); m.className = "msg";
+  const nums = Object.keys(STU).map(Number);
+  const res = makeMatch(nums, parsePairs($("#ex").value));
+  if (!res) { m.className = "msg err"; m.textContent = "학생이 3명 이상 필요하거나, 조건에 맞는 매칭을 찾지 못했어요."; return; }
+  if (Object.keys(MATCH).length && !(await ask("다시 매칭할까요?", "<p>이미 매칭이 있어요. 새로 하면 기존 매칭이 바뀌어요.</p>", "다시 매칭"))) return;
+  try {
+    const b = writeBatch(db); Object.keys(res).forEach(a => b.set(doc(db, "matches", a), { target: res[a] }));
+    await b.commit(); await refreshTeacher(); m.textContent = "매칭 완료!";
+  } catch (e) { fail(m, e); }
+};
+$("#impgo").onclick = async () => {
+  const pairs = String($("#imp").value).split("\n").map(l => l.match(/(\d+)\D+(\d+)/)).filter(Boolean).map(x => [+x[1], +x[2]]);
+  const m = $("#mmsg");
+  if (!pairs.length) return;
+  try {
+    const b = writeBatch(db); pairs.forEach(([a, t]) => b.set(doc(db, "matches", String(a)), { target: t }));
+    await b.commit(); await refreshTeacher(); m.className = "msg"; m.textContent = `${pairs.length}쌍을 가져왔어요.`;
+  } catch (e) { fail(m, e); }
+};
+
+function renderTMissions() {
+  $("#tmlist").innerHTML = MISSIONS.map(x => `<div class="item"><span class="tag">${esc(x.level)}</span>${esc(x.text)} <button class="btn sm ghost" data-del="${esc(x.id)}">삭제</button></div>`).join("") || '<p class="hint">미션이 없어요. 기본 미션을 불러와 주세요.</p>';
+}
+$("#seed").onclick = async () => {
+  const b = writeBatch(db);
+  SEED.forEach((s, i) => b.set(doc(db, "missions", "m" + String(i + 1).padStart(2, "0")), { level: s[0], text: s[1], order: i + 1 }));
+  await b.commit(); await loadMissions(); renderTMissions();
+};
+$("#madd").onclick = async () => {
+  const t = $("#mtext").value.trim(); if (!t) return;
+  await setDoc(doc(collection(db, "missions")), { level: $("#mlevel").value, text: t, order: Date.now() });
+  $("#mtext").value = ""; await loadMissions(); renderTMissions();
+};
+$("#tmlist").onclick = async e => { const id = e.target.dataset.del; if (id) { await deleteDoc(doc(db, "missions", id)); await loadMissions(); renderTMissions(); } };
+
+async function loadLetters() {
+  const box = $("#llist"); box.textContent = "불러오는 중…";
+  const [o, i] = await Promise.all([getDocs(collection(db, "outbox")), getDocs(collection(db, "inbox"))]);
+  const hid = {}; i.forEach(d => { hid[d.id] = d.data().hidden; });
+  let list = o.docs.map(d => ({ id: d.id, ...d.data(), hidden: hid[d.id] })).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+  const f = $("#lfilter").value;
+  if (f === "flag") list = list.filter(x => x.hidden); if (f === "cancel") list = list.filter(x => x.cancelled);
+  box.innerHTML = list.map(x => `<div class="item"><span class="tag">${x.cancelled ? "취소" : x.hidden ? "불편해요" : "정상"}</span>${esc(label(x.from))} → ${esc(label(x.to))} <small>${x.createdAt ? new Date(x.createdAt.seconds * 1000).toLocaleString("ko-KR") : ""}</small><br>${esc(x.text)} <button class="btn sm ghost" data-ld="${esc(x.id)}">삭제</button></div>`).join("") || '<p class="hint">편지가 없어요.</p>';
+}
+$("#lrefresh").onclick = loadLetters; $("#lfilter").onchange = loadLetters;
+$("#llist").onclick = async e => {
+  const id = e.target.dataset.ld; if (!id) return;
+  if (!(await ask("편지를 삭제할까요?", "<p>보낸 편지와 받은 편지함에서 모두 사라져요.</p>", "삭제"))) return;
+  await deleteDoc(doc(db, "outbox", id)); try { await deleteDoc(doc(db, "inbox", id)); } catch (er) {} loadLetters();
+};
+
+$("#showsave").onclick = async () => {
+  const v = Math.min(10, Math.max(1, parseInt($("#showsec").value) || 1));
+  await setDoc(doc(db, "settings", "main"), { ...SET, showSec: v }); SET.showSec = v; $("#rmsg").textContent = "저장했어요.";
+};
+
+/* ---------- 공개 이벤트 (교사 화면 / TV) ---------- */
+let REV = new Set(), TIMER = null;
+$("#rstart").onclick = async () => {
+  if (!Object.keys(MATCH).length) { $("#rmsg").className = "msg err"; $("#rmsg").textContent = "먼저 매칭을 해 주세요."; return; }
+  REV = new Set(); $("#rmsg").textContent = "";
+  const tv = $("#rtv"); tv.classList.remove("hide");
+  tv.innerHTML = '<div class="big">마니또 공개!</div><p>' + ($("#rmode").value === "lot" ? "아래 버튼을 눌러 한 명씩 뽑아요." : "표에서 학생을 눌러 주세요.") + "</p>";
+  drawRevealControls();
+};
+function drawRevealControls() {
+  const nums = Object.keys(MATCH).map(Number).sort((a, b) => a - b);
+  if ($("#rmode").value === "lot") {
+    $("#rtbl").innerHTML = `<button class="btn" id="lotbtn">제비뽑기</button> <span class="hint">${REV.size} / ${nums.length}명 공개</span>`;
+    $("#lotbtn").onclick = () => {
+      const left = nums.filter(n => !REV.has(n)); if (!left.length) { $("#rmsg").textContent = "모두 공개했어요!"; return; }
+      reveal(left[Math.floor(Math.random() * left.length)]);
+    };
+  } else {
+    $("#rtbl").innerHTML = `<table>${nums.map(n => `<tr><td><button class="btn sm ${REV.has(n) ? "ghost" : "alt"}" data-rv="${n}">${esc(label(n))}</button></td><td>${REV.has(n) ? "공개 완료" : ""}</td></tr>`).join("")}</table>`;
+    $("#rtbl").onclick = e => { const n = parseInt(e.target.dataset.rv); if (n) reveal(n); };
+  }
+}
+// n번 학생이 "마니또"인 사람 — 이 학생이 한 일을 먼저 보여 주고, 3초 뒤에 번호와 별명을 공개
+async function reveal(giver) {
+  clearTimeout(TIMER); REV.add(giver);
+  const tv = $("#rtv"); tv.classList.remove("hide");
+  tv.innerHTML = '<div class="big">누구의 마니또일까요?</div><p>불러오는 중…</p>';
+  const s = await getDocs(query(collection(db, "logs"), where("num", "==", giver)));
+  const logs = s.docs.map(d => d.data()).sort((a, b) => (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0));
+  const letters = logs.filter(x => x.type === "letter").length;
+  const items = logs.filter(x => x.type !== "letter").map(x => `<li>${esc(x.date)} · ${esc(x.title)}</li>`).join("");
+  tv.innerHTML = `<div class="big">마니또가 한 일</div><ul>${items || "<li>조용히 마음으로 챙겼어요</li>"}</ul><p>보낸 편지 ${letters}통</p>`;
+  TIMER = setTimeout(() => {
+    tv.innerHTML = `<div class="big">${esc(label(MATCH[giver]))}의 마니또는</div><div class="name big">${esc(label(giver))}</div>`;
+    drawRevealControls();
+  }, 3000);
+}
+$("#rfinal").onclick = async () => {
+  const m = $("#rmsg");
+  if (!(await ask("이벤트를 마무리할까요?", "<p>마무리하면 모든 학생의 편지함에서 내 마니또가 공개돼요.</p>", "마무리"))) return;
+  try {
+    const b = writeBatch(db);
+    Object.keys(MATCH).forEach(g => b.set(doc(db, "reveals", String(MATCH[g])), { manito: Number(g) }));
+    await b.commit(); await setDoc(doc(db, "settings", "main"), { ...SET, phase: "revealed" });
+    m.className = "msg"; m.textContent = "마무리했어요. 학생 편지함이 열렸어요.";
+  } catch (e) { fail(m, e); }
+};
+</script>
+</body>
+</html>
