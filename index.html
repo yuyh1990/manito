@@ -134,6 +134,7 @@ dialog::backdrop{background:rgba(40,20,10,.5)}
     <button data-p="t-stu" aria-selected="true">학생·인증번호</button>
     <button data-p="t-mat" aria-selected="false">매칭</button>
     <button data-p="t-mis" aria-selected="false">미션</button>
+    <button data-p="t-act" aria-selected="false">활동 기록</button>
     <button data-p="t-let" aria-selected="false">편지 확인</button>
     <button data-p="t-rev" aria-selected="false">공개 이벤트</button>
   </nav>
@@ -178,6 +179,14 @@ dialog::backdrop{background:rgba(40,20,10,.5)}
     <select id="mlevel"><option>쉬움</option><option>보통</option><option>도전</option></select>
     <button class="btn" id="madd">추가하기</button>
     <div id="tmlist"></div>
+  </section>
+
+  <section class="panel" id="t-act">
+    <h2>학생 활동 기록</h2>
+    <p class="hint">학생이 남긴 미션, 직접 적은 일, 한 줄 소감, 보낸 편지 수를 볼 수 있어요. 학생 이름을 누르면 날짜별 기록이 나와요.</p>
+    <button class="btn" id="arefresh">새로고침</button>
+    <div id="asum"></div>
+    <div id="adet"></div>
   </section>
 
   <section class="panel" id="t-let">
@@ -232,6 +241,7 @@ function tabs(navSel) {
     if (b.dataset.p === "s-in") loadIn();
     if (b.dataset.p === "s-log") loadLogs();
     if (b.dataset.p === "t-let") loadLetters();
+    if (b.dataset.p === "t-act") loadActs();
   });
 }
 function ask(title, html, okText = "확인") {
@@ -533,6 +543,32 @@ $("#llist").onclick = async e => {
   if (!(await ask("편지를 삭제할까요?", "<p>보낸 편지와 받은 편지함에서 모두 사라져요.</p>", "삭제"))) return;
   await deleteDoc(doc(db, "outbox", id)); try { await deleteDoc(doc(db, "inbox", id)); } catch (er) {} loadLetters();
 };
+
+/* ---------- 학생 활동 기록 (교사) ---------- */
+let ACTS = {};
+async function loadActs() {
+  const box = $("#asum"); box.textContent = "불러오는 중…"; $("#adet").innerHTML = "";
+  try {
+    const s = await getDocs(collection(db, "logs"));
+    ACTS = {};
+    s.forEach(d => { const x = d.data(); (ACTS[x.num] = ACTS[x.num] || []).push(x); });
+    const nums = Object.keys(STU).map(Number).sort((a, b) => a - b);
+    box.innerHTML = '<table><tr><th>학생</th><th>미션</th><th>직접 한 일</th><th>편지</th><th>마지막 활동</th></tr>' + nums.map(n => {
+      const l = ACTS[n] || [], c = t => l.filter(x => x.type === t).length;
+      const last = l.map(x => x.date).sort().pop() || "";
+      const none = !l.length;
+      return `<tr><td><button class="btn sm ${none ? "ghost" : "alt"}" data-a="${n}">${esc(label(n))}</button></td><td>${c("mission")}</td><td>${c("custom")}</td><td>${c("letter")}</td><td>${none ? "아직 없음" : esc(last)}</td></tr>`;
+    }).join("") + "</table>";
+  } catch (e) { box.textContent = "불러오지 못했어요: " + (e.code || e.message); }
+}
+$("#asum").onclick = e => {
+  const n = parseInt(e.target.dataset.a); if (!n) return;
+  const l = (ACTS[n] || []).slice().sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+  const g = {}; l.forEach(x => (g[x.date] = g[x.date] || []).push(x));
+  $("#adet").innerHTML = `<h3>${esc(label(n))}의 기록</h3>` + (Object.keys(g).map(d => `<h3>${esc(d)}</h3>` + g[d].map(x => `<div class="item"><span class="tag">${x.type === "letter" ? "편지" : x.type === "mission" ? "미션" : "내가 한 일"}</span>${esc(x.title)}${x.note ? `<br><small>소감: ${esc(x.note)}</small>` : ""}</div>`).join("")).join("") || '<p class="hint">아직 기록이 없어요.</p>');
+  $("#adet").scrollIntoView({ behavior: "smooth", block: "start" });
+};
+$("#arefresh").onclick = loadActs;
 
 $("#showsave").onclick = async () => {
   const v = Math.min(10, Math.max(1, parseInt($("#showsec").value) || 1));
